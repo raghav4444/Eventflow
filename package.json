@@ -12,11 +12,12 @@
     "dev:web": "vite --config client/vite.config.ts",
     "build": "tsc --noEmit && vite build --config client/vite.config.ts",
     "start": "tsx --env-file-if-exists=.env server/src/index.ts",
-    "lint": "eslint client/src server shared",
+    "lint": "eslint client/src server shared scripts",
     "test": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run",
     "db:generate": "prisma generate --schema server/prisma/schema.prisma",
     "db:migrate": "prisma migrate deploy --schema server/prisma/schema.prisma",
-    "db:seed": "tsx --env-file-if-exists=.env server/prisma/seed.ts"
+    "db:seed": "tsx --env-file-if-exists=.env server/prisma/seed.ts",
+    "test:browser": "node scripts/browser-smoke.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
