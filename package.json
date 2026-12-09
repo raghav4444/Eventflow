@@ -3,17 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "concurrently -k -n api,web 'npm:dev:api' 'npm:dev:web'",
     "dev:api": "tsx watch --env-file-if-exists=.env server/src/index.ts",
     "dev:web": "vite --config client/vite.config.ts",
     "build": "tsc --noEmit && vite build --config client/vite.config.ts",
     "start": "tsx --env-file-if-exists=.env server/src/index.ts",
-    "lint": "eslint client/src server shared",
-    "test": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run"
+    "lint": "eslint client/src server shared scripts",
+    "test": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run",
+    "db:generate": "prisma generate --schema server/prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema server/prisma/schema.prisma",
+    "db:seed": "tsx --env-file-if-exists=.env server/prisma/seed.ts",
+    "test:browser": "node scripts/browser-smoke.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@prisma/client": "6.19.3",
     "@radix-ui/react-slot": "^1.2.4",
     "bcrypt": "^6.0.0",

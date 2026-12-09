@@ -1,5 +1,12 @@
-import express from 'express';
+import { createApp } from './app';
+import { production } from './http';
+import { secret } from './modules/auth';
 
-const app = express();
-app.get('/api/v1/health', (_request, response) => response.json({ data: { status: 'ok' } }));
-app.listen(Number(process.env.PORT ?? 4000));
+secret();
+if (production && !process.env.CLIENT_URL?.startsWith('https://')) {
+  throw new Error('Set CLIENT_URL to the public HTTPS origin in production.');
+}
+const port = Number(process.env.PORT ?? 4000);
+createApp().listen(port, process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1'), () => {
+  console.log(`EventFlow API listening on port ${port}`);
+});
