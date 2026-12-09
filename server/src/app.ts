@@ -1,8 +1,10 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { clientUrl, errors, HttpError, protectWrites } from './http';
+import { clientUrl, errors, HttpError, production, protectWrites } from './http';
 import { auth, requireOrganization } from './modules/auth';
 import { dashboard, events } from './modules/events';
 import { media } from './modules/media';
@@ -12,7 +14,7 @@ export function createApp() {
   const app = express();
   if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
   app.disable('x-powered-by');
-  app.use(helmet(), cors({ origin: clientUrl, credentials: true }), cookieParser());
+  app.use(helmet({ contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'https:', 'data:'] } } }), cors({ origin: clientUrl, credentials: true }), cookieParser());
   app.use('/api/v1', (_request, response, next) => {
     response.set('Cache-Control', 'no-store');
     next();
@@ -24,6 +26,16 @@ export function createApp() {
   app.use('/api/v1/dashboard', requireOrganization, dashboard);
   app.use('/api/v1/events', requireOrganization, events, participants);
   app.use('/api/v1/media', requireOrganization, media);
+  app.use('/api', (_request, _response, next) => next(new HttpError(404, 'Endpoint not found.')));
+  const frontend = fileURLToPath(new URL('../../client/dist/', import.meta.url));
+  const index = fileURLToPath(new URL('../../client/dist/index.html', import.meta.url));
+  if (production && existsSync(index)) {
+    app.use(express.static(frontend, { index: false }));
+    app.get('/{*path}', (request, response, next) => {
+      if (!request.accepts('html')) return next();
+      response.set('Cache-Control', 'no-cache').sendFile(index);
+    });
+  }
   app.use((_request, _response, next) => next(new HttpError(404, 'Endpoint not found.')));
   app.use(errors);
   return app;

@@ -145,11 +145,7 @@ export function EventPage({ event, mode }: { event: PublicEvent; mode: Mode }) {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        const photo = entry.target.getAttribute('data-reveal') === 'photo';
-        entry.target.animate(photo
-          ? [{ opacity: 0.8, transform: 'scale(1.035)' }, { opacity: 1, transform: 'scale(1)' }]
-          : [{ opacity: 0.65, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: photo ? 630 : 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+        entry.target.classList.add('event-revealed');
       }
     });
     for (const element of paper.current.querySelectorAll('[data-reveal]:not(:empty), img[data-reveal]')) observer.observe(element);
