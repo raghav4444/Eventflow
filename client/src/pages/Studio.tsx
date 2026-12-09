@@ -25,18 +25,17 @@ export function Studio({ organization, onLogout }: { organization: Organization;
   }
   const name = organization.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   return <div className="studio" data-ui>
-    <aside className="sidebar">
+    <header className="studio-masthead">
       <Link to="/dashboard" className="studio-brand" aria-label="EventFlow overview"><Mark/></Link>
-      <div className="workspace-name">{organization.logoUrl ? <img src={organization.logoUrl} alt=""/> : <span className="workspace-avatar">{name}</span>}<span><strong>{organization.name}</strong><small>Organizer workspace</small></span></div>
       <nav aria-label="Workspace">
         <NavLink to="/dashboard" end><LayoutGrid size={17}/>Overview</NavLink>
         <NavLink to="/dashboard/events"><CalendarDays size={17}/>Events</NavLink>
       </nav>
-      <div className="sidebar-bottom">
-        <span className="account-email">{organization.email}</span>
+      <div className="studio-account">
+        <div className="workspace-name">{organization.logoUrl ? <img src={organization.logoUrl} alt=""/> : <span className="workspace-avatar">{name}</span>}<span><strong>{organization.name}</strong><small>Organizer workspace</small></span></div>
         <button type="button" className="signout" aria-label="Sign out" disabled={busy} onClick={logout}><LogOut size={17}/><span>Sign out</span></button>
       </div>
-    </aside>
+    </header>
     <div className="studio-body">
       <header className="studio-top"><span>{location.pathname === '/dashboard' ? 'Workspace / Overview' : 'Workspace / Events'}</span><span className="today">{dateLabel(new Date().toISOString())}</span></header>
       <main className="studio-main"><Notice>{error}</Notice><Outlet context={organization}/></main>
@@ -76,15 +75,16 @@ export function Overview() {
       <Button asChild><Link to="/dashboard/events/new"><Plus size={17}/>New event</Link></Button></div>
     <div className="overview-program">
       <section className="program-feature">
+        {featured?.bannerUrl ? <div className="program-image"><img src={featured.bannerUrl} alt=""/></div> : <div className="program-ticket" aria-hidden="true"><Ticket/><ArrowDownRight/></div>}
         <div className="program-copy">
           <p className="program-label">{highlighted ? 'Coming up' : featured ? 'Recent event' : 'Event program'}</p>
           <h2>{featured?.title ?? 'Your first event'}</h2>
           <p>{featured ? [featured.startsAt ? dateLabel(featured.startsAt, featured.timezone) : '', featured.venue].filter(Boolean).join(' · ') || 'Complete the event details when you’re ready.' : 'Set the date, build the page and open registration.'}</p>
           <Button variant="secondary" asChild><Link to={featured ? `/dashboard/events/${featured.id}/edit` : '/dashboard/events/new'}>{featured ? 'Manage event' : 'Create event'}<ArrowUpRight size={16}/></Link></Button>
         </div>
-        {featured?.bannerUrl ? <div className="program-image"><img src={featured.bannerUrl} alt=""/></div> : <div className="program-ticket" aria-hidden="true"><Ticket/><span/><ArrowDownRight/></div>}
       </section>
       <section className="program-metrics" aria-label="Event summary">
+        <h2>Event summary</h2>
         <div><span>Total events</span><strong>{data.totalEvents}</strong></div>
         <div><span>Published</span><strong>{data.publishedEvents}</strong></div>
         <div><span>Registrations</span><strong>{data.totalRegistrations}</strong></div>

@@ -61,6 +61,17 @@ try {
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
     await responsive(page, '/dashboard', 'Overview', 'overview');
     await responsive(anonymous, '/event/common-ground', 'Common Ground', 'public');
+    for (const width of [1440, 768, 390]) {
+      await anonymous.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await anonymous.goto('about:blank');
+      await anonymous.goto(base + '/event/common-ground#event-registration');
+      const registration = anonymous.locator('#event-registration');
+      await expect(registration.getByRole('heading', { name: 'Reserve your place.' })).toBeVisible();
+      await expect.poll(async () => (await registration.boundingBox())?.y).toBeGreaterThanOrEqual(0);
+      await expect.poll(async () => (await registration.boundingBox())?.y).toBeLessThan(130);
+      await anonymous.screenshot({ path: resolve(screenshotDir, `registration-${width}.png`), animations: 'disabled' });
+    }
+    await anonymous.setViewportSize(size);
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page.getByRole('heading', { name: 'Sign in to EventFlow.' })).toBeVisible();
   }
