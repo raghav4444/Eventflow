@@ -5,7 +5,7 @@ import { sectionLabels, type Answer, type Field, type PublicEvent, type Section 
 import { ApiError, errorMessage, useRemote, write } from '../api';
 import { ProgramNavigation, programAnchor } from '../components/ProgramNavigation';
 import { Button, Mark, Notice, Pending, Unavailable } from '../components/ui';
-import { dateLabel } from '../dates';
+import { dateLabel, dayParts } from '../dates';
 
 const ProgramMotion = lazy(() => import('../components/ProgramMotion'));
 
@@ -34,25 +34,43 @@ function useTheme(event: PublicEvent) {
   } as CSSProperties;
 }
 
+function EventFacts({ event }: { event: PublicEvent }) {
+  return <div className="event-meta">
+    <div className="event-fact"><CalendarDays size={18} aria-hidden="true"/>
+      <span><small>When</small>{event.startsAt
+        ? <time dateTime={event.startsAt}>{dateLabel(event.startsAt, event.timezone, true)}</time>
+        : <strong>Date to be announced</strong>}</span>
+    </div>
+    {(event.venue || event.venueMode === 'online') && <div className="event-fact"><MapPin size={18} aria-hidden="true"/>
+      <span><small>Where</small><strong>{[event.venueMode === 'online' ? 'Online' : '', event.venue].filter(Boolean).join(' · ')}</strong></span>
+    </div>}
+  </div>;
+}
+
 function Hero({ section, event, primary, mode }: { section?: Section; event: PublicEvent; primary: boolean; mode: Mode }) {
   const Heading = primary ? 'h1' : 'h2';
-  const title = section?.title || event.title;
   const image = section?.imageUrl || event.bannerUrl;
   const canRegister = event.registration === 'open' && mode !== 'mini';
+  const date = event.startsAt ? dayParts(event.startsAt, event.timezone) : null;
   return <section className={`event-hero ${image ? 'event-hero-image' : ''}`}>
     <div className="event-hero-copy">
-      <Heading data-reveal>{title}</Heading>
-      <div className="event-hero-meta" data-reveal>{event.category && <span>{event.category}</span>}{event.logoUrl && <img src={event.logoUrl} alt=""/>}</div>
-      {(section?.body || event.description) && <p data-reveal>{section?.body || event.description}</p>}
-      <div className="event-meta" data-reveal>
-        <span><CalendarDays size={17}/>{dateLabel(event.startsAt, event.timezone, true)}</span>
-        {event.venue && <span><MapPin size={17}/>{event.venueMode === 'online' ? 'Online · ' : ''}{event.venue}</span>}
-      </div>
-      {canRegister && <Button asChild className="event-action"><a href="#event-registration">Get a free ticket <ArrowDown size={17}/></a></Button>}
+      {event.logoUrl && <img className="event-identity" src={event.logoUrl} alt=""/>}
+      <Heading data-reveal>{section?.title || event.title}</Heading>
+      {event.category && <p className="event-category" data-reveal>{event.category}</p>}
+      {(section?.body || event.description) && <p className="event-intro" data-reveal>{section?.body || event.description}</p>}
     </div>
     {image && <div className="event-cover-frame">
       <div className="event-cover-entrance" data-reveal="photo"><img className="event-cover" src={image} alt=""
         data-cover-motion={primary && mode === 'public' ? '' : undefined} fetchPriority={primary && mode === 'public' ? 'high' : undefined}/></div>
+    </div>}
+    {primary && <div className="event-admission">
+      <div className="event-admission-main" data-reveal>
+        {date && <span className="admission-date" aria-hidden="true"><strong>{date.day}</strong><small>{date.month}</small></span>}
+        <EventFacts event={event}/>
+      </div>
+      {canRegister && <div className="event-admission-tail">
+        <Button asChild className="event-action"><a href="#event-registration">Get a free ticket <ArrowDown size={17}/></a></Button>
+      </div>}
     </div>}
   </section>;
 }
@@ -121,12 +139,24 @@ function RegistrationForm({ event, mode }: { event: PublicEvent; mode: Mode }) {
       if (error instanceof ApiError) setIssues(Object.fromEntries(error.issues.filter(issue => issue.path[0] === 'answers').map(issue => [String(issue.path[1]), issue.message])));
     } finally { setBusy(false); }
   }
+  const selectedTicket = event.tickets.find(ticket => ticket.id === selection);
   return <section className="registration-panel" id="event-registration" tabIndex={-1}>
-    <div className="registration-heading"><Ticket size={25} aria-hidden="true"/><h2 data-reveal>Reserve your place.</h2>
+    <div className="registration-heading">
+      <h2 data-reveal>Reserve your place.</h2>
       <p data-reveal>{mode === 'preview' ? 'This is a private preview of the registration form.' : 'Choose a free ticket and enter your details.'}</p>
       {event.registrationEnds && <p>Registration closes {dateLabel(event.registrationEnds, event.timezone, true)}.</p>}
+      <div className="registration-pass">
+        {event.bannerUrl && <img src={event.bannerUrl} alt="" loading="lazy"/>}
+        <div className="registration-pass-body">
+          <strong>{event.title}</strong>
+          <EventFacts event={event}/>
+        </div>
+        {selectedTicket && <div className="registration-pass-stub" aria-live="polite">
+          <Ticket size={21} aria-hidden="true"/><span>{selectedTicket.name}</span><strong>Free</strong>
+        </div>}
+      </div>
     </div>
-    <form onSubmit={submit}>
+    <form className="box-office-form" onSubmit={submit}>
       <fieldset className="ticket-choices"><legend>Ticket category</legend>
         {event.tickets.map(ticket => <label className="ticket-choice" key={ticket.id}>
           <input type="radio" name="ticket" value={ticket.id} checked={selection === ticket.id} disabled={ticket.remaining <= 0} onChange={() => setSelection(ticket.id)} required/>
@@ -134,8 +164,11 @@ function RegistrationForm({ event, mode }: { event: PublicEvent; mode: Mode }) {
         </label>)}
         {!event.tickets.length && <p>Add a ticket category to enable registration.</p>}
       </fieldset>
-      {event.fields.map(field => <InputField key={field.key} field={field} value={answers[field.key]} issue={issues[field.key]}
-        change={value => setAnswers(current => ({ ...current, [field.key]: value }))}/>)}
+      <div className="attendee-fields" role="group" aria-label="Attendee details">
+        <h3>Attendee details</h3>
+        {event.fields.map(field => <InputField key={field.key} field={field} value={answers[field.key]} issue={issues[field.key]}
+          change={value => setAnswers(current => ({ ...current, [field.key]: value }))}/>)}
+      </div>
       <Notice>{error}</Notice>
       <Button className="event-action" disabled={mode !== 'public' || busy || !selection}>{busy ? 'Reserving…' : 'Confirm registration'}<ArrowRight size={17}/></Button>
     </form>
@@ -145,6 +178,11 @@ function RegistrationForm({ event, mode }: { event: PublicEvent; mode: Mode }) {
 export function EventPage({ event, mode }: { event: PublicEvent; mode: Mode }) {
   const theme = useTheme(event);
   const paper = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (mode !== 'public' || !window.location.hash) return;
+    const anchor = document.getElementById(window.location.hash.slice(1));
+    if (anchor && paper.current?.contains(anchor)) anchor.scrollIntoView();
+  }, [mode, event.slug]);
   useEffect(() => {
     if (mode !== 'public' || !paper.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const observer = new IntersectionObserver(entries => {
@@ -162,7 +200,7 @@ export function EventPage({ event, mode }: { event: PublicEvent; mode: Mode }) {
   const navigation = mode === 'public' && (chapters.length > 0 || event.registration === 'open')
     ? <ProgramNavigation sections={chapters} registrationOpen={event.registration === 'open'}/>
     : null;
-  const header = mode === 'public' && <header className="public-top"><Link to="/" aria-label="EventFlow home"><Mark/></Link><span>Event registration</span></header>;
+  const header = mode === 'public' && <header className="public-top"><Link to="/" aria-label="EventFlow home"><Mark/></Link><span>{event.venueMode === 'online' ? 'Online event' : 'Event program'}</span></header>;
   return <div className={`event-paper event-paper-${mode}`} style={theme} ref={paper} id={mode === 'public' ? 'event-top' : undefined}>
     {header}
     {event.registration === 'cancelled' && <p className="public-notice" role="status">{availability.cancelled}</p>}

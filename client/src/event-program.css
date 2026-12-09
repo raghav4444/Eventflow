@@ -1,0 +1,553 @@
+.event-paper {
+  --program-edge: clamp(18px, 3.7cqw, 60px);
+  --program-max: 1580px;
+  --program-night: #172821;
+  --program-light: #f4f1e9;
+  --program-rule: color-mix(in srgb, var(--event-ink) 19%, transparent);
+  --program-tone: color-mix(in srgb, var(--event-ink) 5%, var(--event-paper));
+}
+.public-top,
+.public-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--program-max);
+  margin-inline: auto;
+  padding: 20px var(--program-edge);
+  font-size: 13px;
+  font-weight: 700;
+}
+.public-footer {
+  padding-block: 25px;
+}
+.public-footer > span {
+  font-family: var(--event-display);
+  font-size: 21px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.public-footer a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.public-notice {
+  background: #f7e7e1;
+  color: #7c291e;
+  padding: 15px var(--program-edge);
+}
+.event-hero {
+  display: grid;
+  grid-template-areas:
+    "copy"
+    "admission";
+  max-width: calc(var(--program-max) - 2 * var(--program-edge));
+  margin: 0 auto 18px;
+  width: calc(100% - 2 * var(--program-edge));
+  background: var(--program-night);
+  color: var(--program-light);
+}
+.event-hero-image {
+  grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr);
+  grid-template-areas:
+    "copy photo"
+    "admission admission";
+}
+.event-hero-copy {
+  grid-area: copy;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(24px, 4.3cqw, 70px);
+}
+.event-identity {
+  max-width: 78px;
+  max-height: 44px;
+  object-fit: contain;
+}
+.event-hero h1,
+.event-hero h2,
+.event-section h2,
+.registration-heading h2,
+.registration-panel > div > h2 {
+  font-family: var(--event-display);
+  line-height: .95;
+  font-weight: 400;
+  letter-spacing: -.032em;
+}
+.event-hero h1,
+.event-hero h2 {
+  font-size: clamp(42px, 8.7cqw, 141px);
+  text-wrap: balance;
+}
+.event-category {
+  padding-left: 11px;
+  border-left: 3px solid var(--event-primary);
+  color: var(--program-light);
+  font-size: 16px;
+  font-weight: 720;
+}
+.event-intro {
+  max-width: 46ch;
+  white-space: pre-line;
+  color: #e2e8df;
+  font-size: 16px;
+  line-height: 1.58;
+}
+.event-cover-frame {
+  grid-area: photo;
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(300px, 36cqw, 570px);
+  background: #29362b;
+}
+.event-cover-entrance,
+.event-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.event-cover {
+  object-fit: cover;
+}
+.event-admission {
+  grid-area: admission;
+  display: flex;
+  min-width: 0;
+  color: var(--event-ink);
+  background: var(--program-tone);
+}
+.event-admission-main {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
+  gap: clamp(16px, 3cqw, 46px);
+  padding: 15px clamp(14px, 3cqw, 46px);
+}
+.admission-date {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  flex: 0 0 auto;
+  min-width: 65px;
+  padding-inline-end: 16px;
+  border-inline-end: 1px solid var(--program-rule);
+}
+.admission-date strong {
+  font: 400 clamp(31px, 3.4cqw, 55px)/.8 var(--event-display);
+  font-variant-numeric: tabular-nums;
+}
+.admission-date small {
+  font-size: 13px;
+  font-weight: 750;
+  margin-top: 6px;
+}
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px clamp(14px, 3.4cqw, 52px);
+}
+.event-fact {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  min-width: 0;
+}
+.event-fact svg {
+  flex: 0 0 18px;
+}
+.event-fact small,
+.event-fact strong,
+.event-fact time {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.event-fact small {
+  margin-bottom: 2px;
+  color: color-mix(in srgb, currentColor 76%, transparent);
+}
+.event-fact strong,
+.event-fact time {
+  font-size: 14px;
+  font-weight: 750;
+}
+.event-admission-tail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px clamp(16px, 3cqw, 38px);
+  border-inline-start: 2px dotted color-mix(in srgb, var(--event-on-primary) 38%, transparent);
+  background: var(--event-primary);
+  color: var(--event-on-primary);
+}
+.event-admission-tail::before,
+.event-admission-tail::after {
+  content: "";
+  position: absolute;
+  left: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.event-admission-tail::before {
+  top: -8px;
+  background: var(--program-night);
+}
+.event-admission-tail::after {
+  bottom: -8px;
+  background: var(--event-paper);
+}
+.event-action.button {
+  background: var(--event-primary);
+  color: var(--event-on-primary);
+  border-color: var(--event-on-primary);
+  font-size: 14px;
+}
+.event-action.button:hover {
+  background: color-mix(in srgb, var(--event-on-primary) 10%, var(--event-primary));
+}
+.event-admission-tail .event-action.button {
+  padding-inline: 15px;
+  border: 0;
+  background: var(--event-on-primary);
+  color: var(--event-primary);
+}
+.event-admission-tail .event-action.button:hover {
+  opacity: .83;
+}
+.event-section {
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  gap: clamp(16px, 3.6cqw, 58px);
+  align-items: start;
+  max-width: var(--program-max);
+  margin-inline: auto;
+  padding: clamp(34px, 6cqw, 95px) var(--program-edge);
+}
+.event-section-about,
+.event-section-speakers,
+.event-section-contact {
+  background: var(--program-tone);
+}
+.event-section h2,
+.registration-heading h2,
+.registration-panel > div > h2 {
+  font-size: clamp(31px, 5.2cqw, 77px);
+}
+.event-section-content {
+  display: grid;
+  min-width: 0;
+  gap: 19px;
+  line-height: 1.6;
+  font-size: 16px;
+}
+.event-section p {
+  white-space: pre-line;
+  max-width: 61ch;
+}
+.event-section address {
+  display: grid;
+  gap: 7px;
+  font-style: normal;
+}
+.event-section address a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.section-photo {
+  width: 100%;
+  aspect-ratio: 2;
+  max-height: 430px;
+  object-fit: cover;
+}
+.event-agenda {
+  display: grid;
+  gap: 6px;
+}
+.agenda-row,
+.event-agenda details {
+  padding: 13px 17px;
+  background: var(--program-tone);
+}
+.event-section:is(.event-section-about, .event-section-speakers, .event-section-contact) .agenda-row {
+  background: var(--event-paper);
+}
+.agenda-row h3,
+.event-agenda summary {
+  font-size: 16px;
+  font-weight: 750;
+}
+.event-agenda summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.registration-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(22px, 6cqw, 96px);
+  max-width: var(--program-max);
+  margin-inline: auto;
+  padding: clamp(30px, 6cqw, 88px) var(--program-edge);
+  color: var(--program-light);
+  background: var(--program-night);
+}
+.registration-panel:not(:has(form)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.registration-heading {
+  display: grid;
+  gap: 13px;
+}
+.registration-heading p,
+.registration-panel > div > p {
+  max-width: 46ch;
+  font-size: 16px;
+  color: #e2e8df;
+}
+.registration-panel:not(:has(form)) p {
+  margin-top: 14px;
+}
+.registration-pass {
+  overflow: hidden;
+  margin-top: 7px;
+  width: min(100%, 460px);
+  color: var(--event-ink);
+  background: var(--event-paper);
+}
+.registration-pass img {
+  width: 100%;
+  aspect-ratio: 2.65;
+  object-fit: cover;
+  object-position: center 57%;
+}
+.registration-pass-body {
+  display: grid;
+  gap: 13px;
+  padding: clamp(14px, 2.2cqw, 27px);
+}
+.registration-pass-body > strong {
+  font: 400 clamp(23px, 3.3cqw, 45px)/.96 var(--event-display);
+}
+.registration-pass-stub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 2px dotted color-mix(in srgb, var(--event-on-primary) 42%, transparent);
+  padding: 12px 18px;
+  background: var(--event-primary);
+  color: var(--event-on-primary);
+  font-size: 13px;
+  font-weight: 750;
+}
+.registration-pass-stub span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.registration-pass-stub svg {
+  flex: 0 0 auto;
+}
+.box-office-form {
+  display: grid;
+  gap: 20px;
+  padding: clamp(17px, 3.1cqw, 46px);
+  background: var(--event-paper);
+  color: var(--event-ink);
+}
+.box-office-form :is(legend, h3) {
+  margin-bottom: 2px;
+  padding-top: 0;
+  font-size: 17px;
+  font-weight: 760;
+  letter-spacing: -.025em;
+}
+.box-office-form input:not([type="checkbox"], [type="radio"]),
+.box-office-form select,
+.box-office-form textarea {
+  min-height: 48px;
+  border-color: color-mix(in srgb, var(--event-ink) 44%, var(--event-paper));
+  background: var(--event-paper);
+  color: var(--event-ink);
+}
+.box-office-form label,
+.box-office-form .answer-options legend {
+  font-size: 14px;
+}
+.attendee-fields {
+  display: grid;
+  gap: 13px;
+}
+.ticket-choices,
+.answer-options {
+  display: grid;
+  gap: 8px;
+}
+.ticket-choices legend {
+  margin-bottom: 10px;
+}
+.ticket-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 13px;
+  border: 1px solid var(--program-rule);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ticket-choice:has(input:checked) {
+  background: var(--program-tone);
+  border-color: currentColor;
+}
+.ticket-choice:has(input:disabled) {
+  opacity: .65;
+  cursor: default;
+}
+.ticket-choice small {
+  display: block;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+.answer-error {
+  color: #813829;
+  background: #f7e7e1;
+  padding: 5px 8px;
+}
+.event-paper-mini .event-hero {
+  width: 100%;
+  margin: 0;
+}
+.event-paper-mini .event-hero-image {
+  grid-template-areas:
+    "copy"
+    "photo"
+    "admission";
+  grid-template-columns: minmax(0, 1fr);
+}
+.event-paper-mini .event-hero-copy,
+.event-paper-mini .event-section,
+.event-paper-mini .event-admission-main {
+  padding: 13px;
+}
+.event-paper-mini .event-hero-copy {
+  gap: 7px;
+}
+.event-paper-mini .event-hero h1,
+.event-paper-mini .event-hero h2 {
+  font-size: clamp(25px, 9cqw, 49px);
+}
+.event-paper-mini .event-intro,
+.event-paper-mini .event-category,
+.event-paper-mini .event-fact strong,
+.event-paper-mini .event-fact time,
+.event-paper-mini .event-section p {
+  font-size: 12px;
+}
+.event-paper-mini .admission-date {
+  display: none;
+}
+.event-paper-mini .event-cover-frame {
+  width: 100%;
+  min-height: 0;
+  height: clamp(110px, 31cqw, 180px);
+  aspect-ratio: auto;
+}
+.event-paper-mini .event-section {
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.event-paper-mini .event-section h2 {
+  font-size: 24px;
+}
+@container (max-width: 760px) {
+  .event-hero-image {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "copy"
+      "photo"
+      "admission";
+  }
+  .event-cover-frame {
+    min-height: 0;
+    aspect-ratio: 1.65;
+  }
+  .event-section,
+  .registration-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .registration-pass {
+    width: 100%;
+  }
+}
+@container (max-width: 510px) {
+  .event-hero { margin-bottom: 10px; }
+  .event-hero-copy { gap: 11px; }
+  .event-hero h1,
+  .event-hero h2 {
+    font-size: clamp(46px, 13.5cqw, 65px);
+  }
+  .event-admission {
+    flex-direction: column;
+  }
+  .event-admission-tail {
+    justify-content: stretch;
+    padding: 11px 14px;
+    border-inline-start: 0;
+    border-top: 2px dotted color-mix(in srgb, var(--event-on-primary) 43%, transparent);
+  }
+  .event-admission-tail::before,
+  .event-admission-tail::after {
+    top: -8px;
+    bottom: auto;
+    background: var(--event-paper);
+  }
+  .event-admission-tail::after {
+    right: -8px;
+    left: auto;
+  }
+  .event-admission-tail .button {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .event-meta {
+    flex-direction: column;
+    align-items: start;
+  }
+  .admission-date {
+    min-width: 45px;
+    padding-inline-end: 12px;
+  }
+  .registration-pass img {
+    display: none;
+  }
+  .registration-panel {
+    padding-block: 25px;
+    gap: 17px;
+  }
+  .registration-pass-body .event-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.event-paper-public .registration-panel:has(form) {
+  min-block-size: calc(100svh - 135px);
+}
+
+.event-paper :focus-visible {
+  outline-color: currentColor;
+}

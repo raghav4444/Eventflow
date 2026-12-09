@@ -11,7 +11,8 @@ export function Auth({ signup, onSession }: { signup: boolean; onSession: (org: 
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const demo = !signup && import.meta.env.VITE_ENABLE_DEMO === 'true';
+  const hasDemo = import.meta.env.VITE_ENABLE_DEMO === 'true';
+  const demo = !signup && hasDemo;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -30,9 +31,11 @@ export function Auth({ signup, onSession }: { signup: boolean; onSession: (org: 
       <Link to="/" className="auth-brand" aria-label="EventFlow home"><Mark/></Link>
       <div className="auth-photo">
         <img src="/common-ground.webp" alt="An audience gathers in a brick hall for a design conference"/>
-        <span className="photo-caption">Common Ground <span>EventFlow demo event</span></span>
+        {hasDemo
+          ? <Link className="photo-caption" to="/event/common-ground">Common Ground <span>See a sample event <ArrowRight size={15} aria-hidden="true"/></span></Link>
+          : <span className="photo-caption">Common Ground</span>}
       </div>
-      <div className="auth-statement"><span>Publish events.<br/>Welcome guests.</span><ArrowDownRight aria-hidden="true"/></div>
+      <div className="auth-statement"><span>Your events.<br/>Your box office.</span><ArrowDownRight aria-hidden="true"/></div>
     </div>
     <div className="auth-paper">
       <div className="auth-top">
