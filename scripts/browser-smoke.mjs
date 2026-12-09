@@ -1,4 +1,4 @@
-/* global document */
+/* global document, window */
 import process from 'node:process';
 import console from 'node:console';
 import { URL } from 'node:url';
@@ -124,6 +124,26 @@ try {
   await anonymous.goto(base + publicUrl);
   await expect(anonymous.getByRole('heading', { name: title, exact: true })).toBeVisible();
   await chapter('The public page is available at a shareable event URL.', anonymous);
+  if (!videoDir) {
+    const image = anonymous.locator('[data-cover-motion]');
+    await expect.poll(() => image.evaluate(element => element.style.transform)).not.toBe('');
+    const coverStart = await image.evaluate(element => element.style.transform);
+    await anonymous.evaluate(() => window.scrollTo(0, 200));
+    await expect.poll(() => image.evaluate(element => element.style.transform)).not.toBe(coverStart);
+    const program = anonymous.getByRole('navigation', { name: 'Event program' });
+    await program.getByRole('link', { name: 'Schedule' }).click();
+    await expect.poll(async () => Math.abs((await program.boundingBox()).y)).toBeLessThan(8);
+    await expect(program.getByRole('link', { name: 'Schedule' })).toHaveAttribute('aria-current', 'location');
+    await anonymous.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(() => image.evaluate(element => element.style.transform)).toBe('');
+    await anonymous.setViewportSize({ width: 390, height: 844 });
+    await anonymous.goto(base + publicUrl);
+    await anonymous.getByLabel('Jump to event section').selectOption({ label: 'Schedule' });
+    await expect(anonymous).toHaveURL(/#program-/);
+    assert.equal(await anonymous.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
+    await anonymous.setViewportSize(size);
+    await anonymous.goto(base + publicUrl);
+  }
   await anonymous.getByRole('link', { name: 'Get a free ticket' }).click();
   await anonymous.getByLabel('Full name').fill('Ira Menon');
   await anonymous.getByLabel('Email address').fill('ira@attendee.test');

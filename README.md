@@ -4,6 +4,8 @@ EventFlow gives an organization one workspace to create events, design a public 
 
 The client uses React, TypeScript, Vite, Tailwind CSS and a Radix-based Button. The API uses Express, Zod and Prisma with PostgreSQL. JWT sessions use HttpOnly cookies and passwords use bcrypt. Cloudinary handles optional image uploads. Resend handles optional confirmation email.
 
+The public program uses a scroll-linked cover photo, section navigation and a reading indicator powered by GSAP ScrollTrigger. The program navigation and registration action remain available with reduced motion enabled.
+
 ## Run locally
 
 Requires Node.js 22.12 or newer and PostgreSQL.
@@ -94,4 +96,4 @@ Set `CLOUDINARY_URL` to enable server-side JPEG, PNG and WebP upload. Organizers
 
 ## Scope
 
-The implementation covers the organizer workflow, one editable landing-page template, dynamic registration forms, free tickets, public confirmations and participant management. Payments, QR tickets, additional templates and the optional platform admin are outside the MVP. The Common Ground photographs and speaker profiles are fictional demo material.
+The implementation covers the organizer workflow, one editable landing-page template, dynamic registration forms, free tickets, public confirmations and participant management. Payments, QR tickets, additional templates and the optional platform admin are outside the MVP. The Common Ground photographs were generated for the demo, and its speaker profiles are fictional.

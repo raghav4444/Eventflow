@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, MapPin, Ticket } from 'lucide-react';
 import { sectionLabels, type Answer, type Field, type PublicEvent, type Section } from '../../../shared/event';
 import { ApiError, errorMessage, useRemote, write } from '../api';
+import { ProgramNavigation, programAnchor } from '../components/ProgramNavigation';
 import { Button, Mark, Notice, Pending, Unavailable } from '../components/ui';
 import { dateLabel } from '../dates';
+
+const ProgramMotion = lazy(() => import('../components/ProgramMotion'));
 
 type Mode = 'public' | 'preview' | 'mini';
 const availability = {
@@ -47,14 +50,17 @@ function Hero({ section, event, primary, mode }: { section?: Section; event: Pub
       </div>
       {canRegister && <Button asChild className="event-action"><a href="#event-registration">Get a free ticket <ArrowDown size={17}/></a></Button>}
     </div>
-    {image && <div className="event-cover-frame"><img className="event-cover" data-reveal="photo" src={image} alt="" fetchPriority={primary && mode === 'public' ? 'high' : undefined}/></div>}
+    {image && <div className="event-cover-frame">
+      <div className="event-cover-entrance" data-reveal="photo"><img className="event-cover" src={image} alt=""
+        data-cover-motion={primary && mode === 'public' ? '' : undefined} fetchPriority={primary && mode === 'public' ? 'high' : undefined}/></div>
+    </div>}
   </section>;
 }
 
 function ContentSection({ section, event }: { section: Section; event: PublicEvent }) {
   const title = section.title || sectionLabels[section.type];
   const body = section.body || (section.type === 'about' ? event.description : section.type === 'venue' ? event.venue : '');
-  return <section className={`event-section event-section-${section.type}`}>
+  return <section className={`event-section event-section-${section.type}`} id={programAnchor(section)} tabIndex={-1}>
     <h2 data-reveal>{title}</h2>
     <div className="event-section-content">
       {body && <p data-reveal>{body}</p>}
@@ -101,7 +107,7 @@ function RegistrationForm({ event, mode }: { event: PublicEvent; mode: Mode }) {
   const [issues, setIssues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
-  if (event.registration !== 'open') return <section className="registration-panel" id="event-registration"><div><h2>Registration</h2><p>{availability[event.registration]}
+  if (event.registration !== 'open') return <section className="registration-panel" id="event-registration" tabIndex={-1}><div><h2>Registration</h2><p>{availability[event.registration]}
     {event.registration === 'early' && event.registrationStarts ? ` ${dateLabel(event.registrationStarts, event.timezone, true)}.` : ''}</p></div></section>;
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -115,7 +121,7 @@ function RegistrationForm({ event, mode }: { event: PublicEvent; mode: Mode }) {
       if (error instanceof ApiError) setIssues(Object.fromEntries(error.issues.filter(issue => issue.path[0] === 'answers').map(issue => [String(issue.path[1]), issue.message])));
     } finally { setBusy(false); }
   }
-  return <section className="registration-panel" id="event-registration">
+  return <section className="registration-panel" id="event-registration" tabIndex={-1}>
     <div className="registration-heading"><Ticket size={25} aria-hidden="true"/><h2 data-reveal>Reserve your place.</h2>
       <p data-reveal>{mode === 'preview' ? 'This is a private preview of the registration form.' : 'Choose a free ticket and enter your details.'}</p>
       {event.registrationEnds && <p>Registration closes {dateLabel(event.registrationEnds, event.timezone, true)}.</p>}
@@ -152,13 +158,20 @@ export function EventPage({ event, mode }: { event: PublicEvent; mode: Mode }) {
     return () => observer.disconnect();
   }, [mode, event.slug]);
   const firstHero = event.page.sections.find(section => section.type === 'hero');
+  const chapters = event.page.sections.filter(section => section.type !== 'hero');
+  const navigation = mode === 'public' && (chapters.length > 0 || event.registration === 'open')
+    ? <ProgramNavigation sections={chapters} registrationOpen={event.registration === 'open'}/>
+    : null;
   const header = mode === 'public' && <header className="public-top"><Link to="/" aria-label="EventFlow home"><Mark/></Link><span>Event registration</span></header>;
-  return <div className={`event-paper event-paper-${mode}`} style={theme} ref={paper}>
+  return <div className={`event-paper event-paper-${mode}`} style={theme} ref={paper} id={mode === 'public' ? 'event-top' : undefined}>
     {header}
     {event.registration === 'cancelled' && <p className="public-notice" role="status">{availability.cancelled}</p>}
-    {!firstHero && <Hero event={event} primary mode={mode}/>}
-    {event.page.sections.map(section => section.type === 'hero' ? <Hero key={section.id} section={section} event={event} primary={section.id === firstHero?.id} mode={mode}/>
-      : <ContentSection key={section.id} section={section} event={event}/>)}
+    {mode === 'public' && <Suspense fallback={null}><ProgramMotion paper={paper}/></Suspense>}
+    {!firstHero && <><Hero event={event} primary mode={mode}/>{navigation}</>}
+    {event.page.sections.map(section => section.type === 'hero' ? <Fragment key={section.id}>
+      <Hero section={section} event={event} primary={section.id === firstHero?.id} mode={mode}/>
+      {section.id === firstHero?.id && navigation}
+    </Fragment> : <ContentSection key={section.id} section={section} event={event}/>)}
     {mode !== 'mini' && <RegistrationForm event={event} mode={mode}/>}
     {mode === 'public' && <footer className="public-footer"><span>{event.title}</span><Link to="/">Hosted on EventFlow <ArrowUpRight size={15}/></Link></footer>}
   </div>;
@@ -181,7 +194,7 @@ export function Confirmation() {
   return <main className="confirmation-page"><Link to="/"><Mark/></Link><section className="confirmation-ticket">
     <span className="confirmation-check"><Check size={25}/></span><h1>{data.cancelled ? 'Event cancelled.' : 'You’re on the list.'}</h1>
     <p>{data.cancelled ? 'The organizer has cancelled this event.' : data.title ? `Your place at ${data.title} is confirmed.` : 'Your registration was received.'}</p>
-    <dl><dt>Registration reference</dt><dd>{data.token}</dd></dl>
+    <div className="ticket-stub"><dl><dt>Registration reference</dt><dd>{data.token}</dd></dl></div>
     {data.slug && <Button asChild variant="secondary"><Link to={`/event/${data.slug}`}>Back to the event<ArrowUpRight size={16}/></Link></Button>}
   </section></main>;
 }
