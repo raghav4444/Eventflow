@@ -369,3 +369,69 @@ legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
   .event-paper-public .event-revealed { animation: none; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.event-cover-entrance { width: 100%; height: 100%; }
+.program-nav {
+  position: sticky; top: 0; z-index: 5; isolation: isolate;
+  background: var(--event-paper); color: var(--event-ink);
+}
+.program-nav-inner {
+  max-width: 1700px; margin-inline: auto; padding: 0 clamp(16px, 5vw, 74px);
+  display: flex; align-items: center; gap: clamp(10px, 3vw, 42px); min-height: 60px;
+  font-size: 13px; font-weight: 720;
+}
+.program-home, .program-reserve { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; white-space: nowrap; }
+.program-home svg, .program-reserve svg { flex: 0 0 auto; }
+.program-select { display: none; }
+.program-links { display: flex; gap: clamp(8px, 1.5vw, 22px); flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.program-links a { padding: 13px 6px; white-space: nowrap; }
+.program-links a:first-child { padding-inline-start: 2px; }
+.program-nav a[aria-current="location"], .program-nav a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.program-reserve { margin-left: auto; padding-inline: 10px; background: var(--event-primary); color: var(--event-on-primary); }
+.program-progress {
+  position: absolute; inset: auto 0 0; width: 100%; height: 3px; transform: scaleX(0); transform-origin: left;
+  background: color-mix(in srgb, var(--event-primary) 76%, var(--event-ink)); pointer-events: none;
+}
+.event-paper-public :is(.event-section, .registration-panel) { scroll-margin-top: 64px; }
+.event-paper-public :is(.event-section, .registration-panel):focus { outline-offset: -3px; }
+.event-paper-public .event-section-schedule { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.event-paper-public .event-section-schedule .agenda-row {
+  display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  gap: 7px 20px; align-items: baseline; padding: 14px 0;
+}
+.event-paper-public .event-section-schedule .agenda-row h3 { font-size: 16px; }
+.event-paper-public .event-section-speakers .section-photo { aspect-ratio: 2.2; max-height: none; }
+.event-paper-public .event-section-venue .section-photo { aspect-ratio: 2.4; }
+.confirmation-ticket {
+  overflow: hidden; position: relative;
+  animation: confirmation-entry 380ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.ticket-stub { position: relative; width: 100%; }
+.ticket-stub::before, .ticket-stub::after {
+  content: ''; position: absolute; z-index: 1; top: -11px;
+  width: 22px; height: 22px; border-radius: 50%; background: #edf0e2;
+}
+.ticket-stub::before { left: calc(-1 * clamp(20px, 5vw, 46px) - 11px); }
+.ticket-stub::after { right: calc(-1 * clamp(20px, 5vw, 46px) - 11px); }
+@keyframes confirmation-entry {
+  from { opacity: .6; transform: translateY(13px) rotate(-.7deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+@container (max-width: 600px) {
+  .event-paper-public .event-hero h1 { font-size: clamp(42px, 11cqw, 58px); }
+  .event-paper-public .event-section-schedule,
+  .event-paper-public .event-section-schedule .agenda-row { grid-template-columns: minmax(0, 1fr); }
+  .program-nav-inner { gap: 8px; min-height: 52px; }
+  .program-home { font-size: 12px; }
+  .program-home svg { display: none; }
+  .program-nav-inner:has(.program-links) .program-home { display: none; }
+  .program-links { display: none; }
+  .program-select { display: grid; flex: 1; }
+  .program-select select { color: var(--event-ink); background: var(--event-paper); border-color: color-mix(in srgb, var(--event-ink) 28%, var(--event-paper)); min-height: 39px; padding-block: 6px; font-size: 16px; text-overflow: ellipsis; }
+  .program-reserve { min-height: 39px; padding-inline: 8px; }
+  .event-paper-public :is(.event-section, .registration-panel) { scroll-margin-top: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .program-progress { display: none; }
+  .confirmation-ticket { animation: none; }
+}
