@@ -1,5 +1,8 @@
-import express from 'express';
+import { createApp } from './app';
+import { secret } from './modules/auth';
 
-const app = express();
-app.get('/api/v1/health', (_request, response) => response.json({ data: { status: 'ok' } }));
-app.listen(Number(process.env.PORT ?? 4000));
+secret();
+const port = Number(process.env.PORT ?? 4000);
+createApp().listen(port, process.env.HOST || '127.0.0.1', () => {
+  console.log(`EventFlow API listening on port ${port}`);
+});

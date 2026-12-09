@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EventStatus {
+  draft
+  published
+  unpublished
+  cancelled
+}
+
+enum EmailStatus {
+  pending
+  sent
+  failed
+  skipped
+}
+
+model Organization {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String
+  logoUrl      String   @default("")
+  description  String   @default("")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  events       Event[]
+}
+
+model Event {
+  id                 String           @id @default(uuid()) @db.Uuid
+  organizationId     String           @db.Uuid
+  organization       Organization     @relation(fields: [organizationId], references: [id])
+  slug               String           @unique
+  title              String
+  description        String           @default("")
+  category           String           @default("")
+  startsAt           DateTime?
+  endsAt             DateTime?
+  timezone           String           @default("Asia/Kolkata")
+  venueMode          String           @default("inPerson")
+  venue              String           @default("")
+  contactEmail       String           @default("")
+  contactPhone       String           @default("")
+  bannerUrl          String           @default("")
+  logoUrl            String           @default("")
+  status             EventStatus      @default(draft)
+  registrationOpen   Boolean          @default(true)
+  registrationStarts DateTime?
+  registrationEnds   DateTime?
+  capacity           Int              @default(0)
+  reservedCount      Int              @default(0)
+  publishedContent   Json?
+  deletedAt          DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  page               PageConfig?
+  fields             FormField[]
+  tickets            TicketCategory[]
+  registrations      Registration[]
+
+  @@index([organizationId, deletedAt])
+}
+
+model PageConfig {
+  eventId  String @id @db.Uuid
+  event    Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  theme    Json
+  sections Json
+}
+
+model FormField {
+  eventId   String  @db.Uuid
+  event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  key       String  @db.Uuid
+  label     String
+  type      String
+  required  Boolean
+  options   Json
+  sortOrder Int
+
+  @@id([eventId, key])
+  @@index([eventId, sortOrder])
+}
+
+model TicketCategory {
+  id            String         @id @default(uuid()) @db.Uuid
+  eventId       String         @db.Uuid
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name          String
+  capacity      Int
+  reservedCount Int            @default(0)
+  active        Boolean        @default(true)
+  sortOrder     Int
+  registrations Registration[]
+
+  @@unique([id, eventId])
+  @@index([eventId, sortOrder])
+}
+
+model Registration {
+  id               String         @id @default(uuid()) @db.Uuid
+  publicId         String         @unique @default(uuid()) @db.Uuid
+  eventId          String         @db.Uuid
+  event            Event          @relation(fields: [eventId], references: [id])
+  ticketCategoryId String         @db.Uuid
+  ticket           TicketCategory @relation(fields: [ticketCategoryId, eventId], references: [id, eventId])
+  name             String
+  email            String
+  phone            String         @default("")
+  answers          Json
+  emailStatus      EmailStatus    @default(pending)
+  createdAt        DateTime       @default(now())
+
+  @@unique([eventId, email])
+  @@index([eventId, createdAt])
+}
