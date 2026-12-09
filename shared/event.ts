@@ -7,7 +7,7 @@ export const phone = z.string().trim().max(30).refine(
 );
 export const mediaUrl = z.union([
   z.string().url().max(2000).refine(value => /^https:\/\//i.test(value), 'Use an HTTPS image URL.'),
-  z.literal('/common-ground.webp'),
+  z.enum(['/common-ground.webp', '/common-ground-print.webp', '/common-ground-speakers.webp', '/common-ground-venue.webp']),
   z.literal(''),
 ]);
 const text = (max: number) => z.string().trim().max(max);
@@ -30,7 +30,7 @@ export const detailsSchema = z.object({
   contactPhone: z.union([phone, z.literal('')]).default(''),
   bannerUrl: mediaUrl.default(''),
   logoUrl: mediaUrl.default(''),
-}).refine(value => !value.startsAt || !value.endsAt || value.startsAt < value.endsAt, {
+}).refine(value => !value.startsAt || !value.endsAt || Date.parse(value.startsAt) < Date.parse(value.endsAt), {
   path: ['endsAt'],
   message: 'End time must be after the start time.',
 });
@@ -54,7 +54,7 @@ export const pageSchema = z.object({
   sections: z.array(sectionSchema).max(24)
     .refine(items => new Set(items.map(item => item.id)).size === items.length, 'Section IDs must be unique.'),
 });
-export const defaultTheme = { primary: '#c8e755', background: '#f5f4ec', font: 'editorial' } as const;
+export const defaultTheme = { primary: '#c8e755', background: '#f4f4ef', font: 'editorial' } as const;
 
 export const fieldTypes = ['short', 'long', 'email', 'phone', 'number', 'dropdown', 'radio', 'checkbox', 'date'] as const;
 export const fieldLabels = {
@@ -91,7 +91,7 @@ export const ticketsSchema = z.object({
     .max(30)
     .refine(items => new Set(items.map(item => item.id)).size === items.length, 'Ticket IDs must be unique.')
     .refine(items => new Set(items.map(item => item.name.toLowerCase())).size === items.length, 'Ticket names must be unique.'),
-}).refine(value => !value.registrationStarts || !value.registrationEnds || value.registrationStarts < value.registrationEnds, {
+}).refine(value => !value.registrationStarts || !value.registrationEnds || Date.parse(value.registrationStarts) < Date.parse(value.registrationEnds), {
   path: ['registrationEnds'], message: 'Registration must close after it opens.',
 });
 
