@@ -6,6 +6,7 @@ import '@fontsource/instrument-serif/latin-400.css';
 import './style.css';
 import { ApiError, useRemote, type Organization } from './api';
 import { Pending, Unavailable } from './components/ui';
+import { Home } from './pages/Home';
 import { Auth } from './pages/Auth';
 import { DetailsEditor, EventLayout, FormEditor, PageEditor, Preview, TicketsEditor } from './pages/Editor';
 import { Participants } from './pages/Participants';
@@ -24,7 +25,6 @@ function Organizer() {
   const signIn = <Auth key="login" signup={false} onSession={setOverride}/>;
   const signUp = <Auth key="signup" signup onSession={setOverride}/>;
   return <Routes>
-    <Route path="/" element={<Navigate to={organization ? '/dashboard' : '/login'} replace/>}/>
     <Route path="/login" element={organization ? <Navigate to="/dashboard" replace/> : signIn}/>
     <Route path="/signup" element={organization ? <Navigate to="/dashboard" replace/> : signUp}/>
     <Route path="/dashboard" element={organization ? <Studio organization={organization} onLogout={() => setOverride(null)}/> :
@@ -47,6 +47,7 @@ function Organizer() {
 }
 
 createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes>
+  <Route path="/" element={<Home/>}/>
   <Route path="/event/:slug" element={<PublicEventRoute/>}/>
   <Route path="/registration/:token" element={<Confirmation/>}/>
   <Route path="*" element={<Organizer/>}/>

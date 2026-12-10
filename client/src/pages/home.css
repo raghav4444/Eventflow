@@ -1,0 +1,82 @@
+.public-home { max-width: 84rem; margin: auto; padding: 0 clamp(1rem, 4vw, 4rem) 2rem; }
+.ef-header, .ef-demo header, .ef-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.ef-header { padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+.ef-hero, .ef-publish { display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr); gap: clamp(2rem,4vw,4rem); align-items: center; padding: clamp(2rem,4vw,4rem) 0; }
+.public-home :is(h1,h2,h3) { font-family: var(--display); font-weight: 400; line-height: 1; }
+.ef-intro h1 { font-size: clamp(3.8rem,6.9vw,7rem); letter-spacing: -.04em; }
+.ef-intro p, .ef-publish > div > p { max-width: 32rem; margin: 1rem 0 1.3rem; color: var(--muted); line-height: 1.6; }
+.ef-demo { background: var(--sheet); border: 1px solid var(--line); border-radius: .7rem; overflow: hidden; box-shadow: 0 12px 30px #17282112; }
+.ef-demo header { background: var(--night); color: var(--night-ink); padding: 1rem; flex-wrap: wrap; }
+.ef-demo header small { color: var(--mark); }
+.ef-switch { display: flex; background: var(--ground); }
+.ef-switch button { min-width: 0; flex: 1; display: flex; justify-content: center; align-items: center; gap: .4rem; padding: .8rem .35rem; border-bottom: 3px solid transparent; font-size: .8rem; font-weight: 700; }
+.ef-switch button[aria-pressed=true] { background: var(--sheet); border-color: var(--ink); }
+.ef-switch button:focus-visible { outline-offset: -4px; }
+.ef-canvas { padding: clamp(1rem,2vw,1.7rem); min-height: 23rem; }
+.ef-canvas > label:first-child { display: flex; align-items: center; justify-content: space-between; }
+.ef-canvas > label:first-child select { width: auto; }
+.ef-canvas h2, .ef-ticket h3, .ef-sheet h3 { font-size: 2.3rem; }
+.ef-poster { margin-top: 1rem; background: var(--night); color: var(--night-ink); }
+.ef-poster img { width: 100%; height: 7rem; object-fit: cover; }
+.ef-poster > div { padding: 1rem 1.3rem; }
+.ef-poster small, .ef-ticket small { color: var(--mark); letter-spacing: .08em; font-size: .68rem; }
+.ef-poster h2 { font-size: 3rem; margin: .25rem 0; }
+.ef-poster p, .ef-poster dl { font-size: .85rem; max-width: 30rem; }
+.ef-poster dl div { display: flex; gap: 1rem; }
+.ef-toggle { display: flex; align-items: center; margin: 1rem 0; }
+.ef-sheet { padding: 1.1rem; border: 1px solid var(--line); background: var(--paper); }
+.ef-sheet h3, .ef-canvas > h2 { margin-bottom: .8rem; }
+.ef-canvas table { margin-top: 1rem; width: 100%; text-align: left; border-collapse: collapse; font-size: .88rem; }
+.ef-canvas caption { text-align: left; color: var(--muted); }
+.ef-canvas :is(th,td) { border-bottom: 1px solid var(--line); padding: .45rem; }
+.ef-publish { border-top: 1px solid var(--line); }
+.ef-publish h2 { font-size: clamp(3rem,4.8vw,5rem); letter-spacing: -.025em; }
+.ef-proof { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; background: var(--ground); padding: clamp(1rem,2vw,2rem); }
+.ef-editor, .ef-ticket { display: grid; gap: .7rem; align-content: center; padding: clamp(1rem,2vw,2rem); }
+.ef-editor { background: var(--sheet); border: 1px solid var(--line); }
+.ef-ticket { background: var(--night); color: var(--night-ink); border-left: 2px dashed var(--mark); min-height: 11rem; transform: rotate(1deg); }
+.ef-ticket p { font-size: .8rem; }
+.ef-footer { background: var(--night); color: var(--night-ink); padding: clamp(1.2rem,3vw,2.5rem); flex-wrap: wrap; }
+.ef-footer h2 { margin-right: auto; font-size: clamp(2rem,4vw,3.5rem); }
+@media (max-width: 780px) {
+  .ef-hero, .ef-publish { grid-template-columns: minmax(0,1fr); gap: 1.3rem; }
+}
+@media (max-width: 470px) {
+  .ef-switch button { flex-direction: column; font-size: .72rem; }
+  .ef-proof { grid-template-columns: 1fr; }
+  .ef-ticket { border: 0; border-top: 2px dashed var(--mark); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ef-ticket { animation: proof-slide linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+    @keyframes proof-slide { from { transform: translateY(20px) rotate(-2deg); } to { transform: translateY(-4px) rotate(1deg); } }
+  }
+}
+
+.ef-lifecycle, .ef-operations { padding: clamp(2rem, 4vw, 3.5rem) 0; border-top: 1px solid var(--line); }
+.ef-lifecycle h2, .ef-operations h2 { font-size: clamp(2.8rem, 4.4vw, 4.6rem); letter-spacing: -.025em; }
+.ef-lifecycle ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; margin: 1.6rem 0 0; list-style: none; }
+.ef-lifecycle li { position: relative; padding-right: 1.25rem; }
+.ef-lifecycle li:not(:last-child)::before { content: ""; position: absolute; inset: 1rem 0 auto 2rem; border-top: 1px solid var(--line); }
+.ef-lifecycle svg { width: 2rem; height: 2rem; padding: .48rem; background: var(--mark); border-radius: 50%; }
+.ef-lifecycle h3 { font-size: 1.65rem; margin: .85rem 0 .45rem; }
+.ef-lifecycle p, .ef-operations p { color: var(--muted); line-height: 1.55; }
+.ef-lifecycle p { font-size: .88rem; }
+.ef-operations { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: clamp(1.4rem,4vw,4rem); align-items: center; }
+.ef-operations p { margin-top: .8rem; max-width: 29rem; }
+.ef-operations figure { margin: 0; background: var(--sheet); border: 1px solid var(--line); }
+.ef-operations figcaption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem; padding: .9rem 1.2rem; background: var(--ground); }
+.ef-operations figcaption strong { font: 2rem var(--display); }
+.ef-operations figcaption span, .ef-operations small { font-size: .78rem; color: var(--muted); }
+.ef-operations dl { padding: 0 1.2rem; }
+.ef-operations dl div { display: grid; grid-template-columns: 1fr 1.5fr; gap: .8rem; padding: .8rem 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.ef-operations dd { display: grid; gap: .25rem; font-weight: 650; }
+.ef-operations small { font-weight: 400; }
+.ef-operations meter { width: 100%; max-width: 11rem; }
+@media (max-width: 700px) {
+  .ef-operations, .ef-lifecycle ol { grid-template-columns: 1fr; }
+  .ef-lifecycle li { padding: 0 0 1rem 2.9rem; }
+  .ef-lifecycle svg { position: absolute; left: 0; top: 0; }
+  .ef-lifecycle h3 { margin-top: 0; }
+  .ef-lifecycle li:not(:last-child)::before { inset: 2rem auto 0 1rem; border: 0; border-left: 1px solid var(--line); }
+}
