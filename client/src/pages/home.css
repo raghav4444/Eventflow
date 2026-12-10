@@ -80,3 +80,26 @@
   .ef-lifecycle h3 { margin-top: 0; }
   .ef-lifecycle li:not(:last-child)::before { inset: 2rem auto 0 1rem; border: 0; border-left: 1px solid var(--line); }
 }
+
+@supports (appearance: base-select) {
+  .ef-editor select,
+  .ef-editor select::picker(select) {
+    appearance: base-select;
+  }
+  .ef-editor select::picker(select) {
+    background: var(--night);
+    color: var(--night-ink);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: .25rem;
+  }
+  .ef-editor option {
+    padding: .55rem .75rem;
+    border-radius: 3px;
+  }
+  .ef-editor option:checked { color: var(--mark); }
+  .ef-editor option:is(:hover, :focus) {
+    background: var(--mark);
+    color: var(--ink);
+  }
+}
