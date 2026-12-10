@@ -69,6 +69,22 @@ describe('EventFlow against PostgreSQL', () => {
     await other.post('/api/v1/auth/register').set(writeHeaders).send({ ...registration, email: orgEmails[1] }).expect(201);
   });
 
+  it('counts published schedules independently of draft edits and registration closure', async () => {
+    const organization = await db.organization.findUniqueOrThrow({ where: { email: orgEmails[1] } });
+    const day = 86400000;
+    const at = (days: number) => new Date(Date.now() + days * day).toISOString();
+    for (const [index, [start, end]] of [[-1, 1], [2, 3], [-3, -2], [4, 5]].entries()) {
+      await db.event.create({ data: {
+        organizationId: organization.id, title: 'Schedule fixture', slug: `schedule-${suffix}-${index}`,
+        status: index === 3 ? 'draft' : 'published', registrationOpen: false,
+        startsAt: at(4), endsAt: at(5), publishedContent: { startsAt: at(start), endsAt: at(end) },
+      } });
+    }
+    const result = await other.get('/api/v1/dashboard/summary').expect(200);
+    expect(result.body.data).toMatchObject({ totalEvents: 4, activeEvents: 1, upcomingEvents: 1, pastEvents: 1 });
+    await db.event.deleteMany({ where: { organizationId: organization.id } });
+  });
+
   it('persists drafts, validates publishing and isolates all organizer routes', async () => {
     const draft = await owner.post('/api/v1/events').set(writeHeaders).send({ title: details.title }).expect(201);
     eventId = draft.body.data.id;

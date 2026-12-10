@@ -7,7 +7,7 @@ import { Button, Empty, Mark, Notice, Pending, Unavailable } from '../components
 import { dateLabel, dayParts } from '../dates';
 
 type Summary = {
-  totalEvents: number; publishedEvents: number; totalRegistrations: number; upcomingEvents: number; pastEvents: number;
+  totalEvents: number; publishedEvents: number; totalRegistrations: number; activeEvents: number; upcomingEvents: number; pastEvents: number;
   recentEvents: WorkingEvent[];
   recentRegistrations: { id: string; name: string; createdAt: string; event: { id: string; title: string } }[];
 };
@@ -88,7 +88,7 @@ export function Overview() {
         <div><span>Total events</span><strong>{data.totalEvents}</strong></div>
         <div><span>Published</span><strong>{data.publishedEvents}</strong></div>
         <div><span>Registrations</span><strong>{data.totalRegistrations}</strong></div>
-        <div className="metric-period"><span>{data.upcomingEvents} upcoming</span><span>{data.pastEvents} past</span></div>
+        <div className="metric-period"><span>{data.activeEvents} active</span><span>{data.upcomingEvents} upcoming</span><span>{data.pastEvents} past</span></div>
       </section>
     </div>
     <div className="overview-bottom">

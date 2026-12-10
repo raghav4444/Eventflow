@@ -207,20 +207,27 @@ for (const action of transitions) {
 export const dashboard = Router();
 dashboard.get('/summary', async (_request, response) => {
   const scope = eventScope(response.locals.organization.id);
-  const upcoming = { ...scope, startsAt: { gte: new Date() }, status: { not: 'cancelled' as const } };
-  const past = { ...scope, startsAt: { lt: new Date() } };
-  const [totalEvents, publishedEvents, totalRegistrations, upcomingEvents, pastEvents, recentEvents, recentRegistrations] = await Promise.all([
+  const now = new Date();
+  const [totalEvents, publishedEvents, totalRegistrations, periods, recentEvents, recentRegistrations] = await Promise.all([
     db.event.count({ where: scope }),
     db.event.count({ where: { ...scope, status: 'published' } }),
     db.registration.count({ where: { event: scope } }),
-    db.event.count({ where: upcoming }),
-    db.event.count({ where: past }),
+    db.$queryRaw<{ activeEvents: number; upcomingEvents: number; pastEvents: number }[]>`
+      SELECT count(*) FILTER (WHERE start_at <= ${now} AND end_at > ${now})::int AS "activeEvents",
+             count(*) FILTER (WHERE start_at > ${now})::int AS "upcomingEvents",
+             count(*) FILTER (WHERE end_at <= ${now})::int AS "pastEvents"
+      FROM (
+        SELECT ("publishedContent"->>'startsAt')::timestamptz AS start_at,
+               ("publishedContent"->>'endsAt')::timestamptz AS end_at
+        FROM "Event" WHERE "organizationId" = ${scope.organizationId}::uuid
+          AND "deletedAt" IS NULL AND status = 'published'
+      ) AS published_schedule`,
     db.event.findMany({ where: scope, include, orderBy: { createdAt: 'desc' }, take: 5 }),
     db.registration.findMany({
       where: { event: scope }, orderBy: { createdAt: 'desc' }, take: 5,
       select: { id: true, name: true, createdAt: true, event: { select: { id: true, title: true } } },
     }),
   ]);
-  response.json({ data: { totalEvents, publishedEvents, totalRegistrations, upcomingEvents, pastEvents,
+  response.json({ data: { totalEvents, publishedEvents, totalRegistrations, ...periods[0],
     recentEvents: recentEvents.map(workingEvent), recentRegistrations } });
 });
