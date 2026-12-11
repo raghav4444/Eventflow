@@ -3,7 +3,13 @@ import type { RequestHandler } from 'express';
 import { ZodError } from 'zod';
 
 export const db = new PrismaClient();
-export const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+const vercelOrigin = (hostname?: string) => hostname ? `https://${hostname}` : undefined;
+export const clientUrl = (process.env.CLIENT_URL || vercelOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL) || 'http://localhost:5173').replace(/\/$/, '');
+export const clientOrigins = [
+  clientUrl,
+  vercelOrigin(process.env.VERCEL_URL),
+  vercelOrigin(process.env.VERCEL_BRANCH_URL),
+].filter((origin): origin is string => Boolean(origin));
 export const production = process.env.NODE_ENV === 'production';
 
 export class HttpError extends Error {
@@ -31,7 +37,7 @@ export const errors: import('express').ErrorRequestHandler = (error, _request, r
 export const protectWrites: RequestHandler = (request, _response, next) => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return next();
   const origin = request.get('origin');
-  if ((origin && origin !== clientUrl) || request.get('x-eventflow') !== '1') {
+  if ((origin && !clientOrigins.includes(origin)) || request.get('x-eventflow') !== '1') {
     return next(new HttpError(403, 'Request origin could not be verified.'));
   }
   next();

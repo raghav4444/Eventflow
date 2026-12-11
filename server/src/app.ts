@@ -4,7 +4,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { clientUrl, errors, HttpError, production, protectWrites } from './http';
+import { clientOrigins, errors, HttpError, production, protectWrites } from './http';
 import { auth, requireOrganization } from './modules/auth';
 import { dashboard, events } from './modules/events';
 import { media, publicMedia } from './modules/media';
@@ -12,9 +12,10 @@ import { participants, publicRoutes } from './modules/registrations';
 
 export function createApp() {
   const app = express();
-  if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+  const proxyHops = process.env.TRUST_PROXY ?? (process.env.VERCEL === '1' ? '1' : undefined);
+  if (proxyHops) app.set('trust proxy', Number(proxyHops));
   app.disable('x-powered-by');
-  app.use(helmet({ contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'https:', 'data:'] } } }), cors({ origin: clientUrl, credentials: true }), cookieParser());
+  app.use(helmet({ contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'https:', 'data:'] } } }), cors({ origin: clientOrigins, credentials: true }), cookieParser());
   app.use('/api/v1', (_request, response, next) => {
     response.set('Cache-Control', 'no-store');
     next();
