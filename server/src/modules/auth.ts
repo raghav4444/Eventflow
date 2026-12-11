@@ -3,8 +3,8 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
-import { email, id, mediaUrl, phone } from '../../../shared/event';
-import { db, HttpError, production } from '../http';
+import { email, id, mediaUrl, phone } from '../../../shared/event.js';
+import { db, HttpError, production } from '../http.js';
 
 const tokenName = production ? '__Host-eventflow' : 'eventflow';
 const maxAge = 7 * 24 * 60 * 60 * 1000;

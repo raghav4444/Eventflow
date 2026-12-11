@@ -1,6 +1,6 @@
-import { createApp } from './app';
-import { production } from './http';
-import { secret } from './modules/auth';
+import { createApp } from './app.js';
+import { production } from './http.js';
+import { secret } from './modules/auth.js';
 
 secret();
 if (production && !process.env.CLIENT_URL?.startsWith('https://')) {

@@ -4,8 +4,8 @@ import { Prisma } from '@prisma/client';
 import {
   defaultTheme, detailsSchema, formSchema, id, pageSchema, systemFields, ticketsSchema,
   type Details, type Field, type PageConfig, type PublicEvent,
-} from '../../../shared/event';
-import { db, HttpError } from '../http';
+} from '../../../shared/event.js';
+import { db, HttpError } from '../http.js';
 
 export type Tx = Prisma.TransactionClient;
 export const include = {

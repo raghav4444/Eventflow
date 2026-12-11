@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createApp } from '../server/src/app';
-import { secret } from '../server/src/modules/auth';
+import { createApp } from '../server/src/app.js';
+import { secret } from '../server/src/modules/auth.js';
 
 secret();
 const app = createApp();

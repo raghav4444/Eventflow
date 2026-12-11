@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
-import { localMediaPath } from '../../../shared/event';
+import { localMediaPath } from '../../../shared/event.js';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { v2 as cloudinary } from 'cloudinary';
 import multer from 'multer';
-import { HttpError, production } from '../http';
+import { HttpError, production } from '../http.js';
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0 } });
 

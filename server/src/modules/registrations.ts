@@ -2,9 +2,9 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { type Answer, type Field, email, phone, id, systemFields } from '../../../shared/event';
-import { clientUrl, db, HttpError } from '../http';
-import { available, include, ownEvent, publicContent } from './events';
+import { type Answer, type Field, email, phone, id, systemFields } from '../../../shared/event.js';
+import { clientUrl, db, HttpError } from '../http.js';
+import { available, include, ownEvent, publicContent } from './events.js';
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100);
 const submission = z.object({

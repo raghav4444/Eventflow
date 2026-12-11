@@ -4,11 +4,11 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { clientOrigins, errors, HttpError, production, protectWrites } from './http';
-import { auth, requireOrganization } from './modules/auth';
-import { dashboard, events } from './modules/events';
-import { media, publicMedia } from './modules/media';
-import { participants, publicRoutes } from './modules/registrations';
+import { clientOrigins, errors, HttpError, production, protectWrites } from './http.js';
+import { auth, requireOrganization } from './modules/auth.js';
+import { dashboard, events } from './modules/events.js';
+import { media, publicMedia } from './modules/media.js';
+import { participants, publicRoutes } from './modules/registrations.js';
 
 export function createApp() {
   const app = express();
