@@ -10,6 +10,7 @@
     }
   },
   "rewrites": [
+    { "source": "/api/v1/:path+", "destination": "/api/handler?__eventflow_route=:path+" },
     { "source": "/login", "destination": "/index.html" },
     { "source": "/signup", "destination": "/index.html" },
     { "source": "/dashboard/:path*", "destination": "/index.html" },
