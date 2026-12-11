@@ -73,13 +73,18 @@ const messages = {
 const visible = ['published', 'cancelled'] satisfies Prisma.EnumEventStatusFilter['in'];
 
 async function sendConfirmation(address: string, title: string, token: string) {
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return 'skipped';
+  const capturePort = process.env.EMAIL_CAPTURE_PORT;
+  if (capturePort && (process.env.NODE_ENV === 'production' || !/^\d{1,5}$/.test(capturePort) || Number(capturePort) < 1 || Number(capturePort) > 65535)) return 'failed';
+  if (!capturePort && (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)) return 'skipped';
+  const endpoint = capturePort ? `http://127.0.0.1:${capturePort}/emails` : 'https://api.resend.com/emails';
+  const headers: Record<string, string> = { 'content-type': 'application/json', 'idempotency-key': token };
+  if (!capturePort) headers.authorization = `Bearer ${process.env.RESEND_API_KEY}`;
   try {
-    const result = await fetch('https://api.resend.com/emails', {
+    const result = await fetch(endpoint, {
       method: 'POST',
-      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json', 'idempotency-key': token },
+      headers, redirect: 'error',
       body: JSON.stringify({
-        from: process.env.EMAIL_FROM, to: [address], subject: `Registration confirmed · ${title.replace(/[\r\n]+/g, ' ')}`,
+        from: capturePort ? 'EventFlow <demo@eventflow.test>' : process.env.EMAIL_FROM, to: [address], subject: `Registration confirmed · ${title.replace(/[\r\n]+/g, ' ')}`,
         text: `Your place at ${title} is confirmed.\n\nView your confirmation: ${clientUrl}/registration/${token}`,
       }),
       signal: AbortSignal.timeout(4000),
