@@ -92,7 +92,14 @@ try {
   await page.getByLabel('Starts', { exact: true }).fill('2027-08-21T10:00');
   await page.getByLabel('Ends', { exact: true }).fill('2027-08-21T15:00');
   await page.getByLabel('Venue or address').fill('Paper & Form Studio, Bengaluru');
-  await page.getByLabel('Banner image').fill('/common-ground.webp');
+  const banner = page.getByLabel('Banner image');
+  if (process.env.TEST_LOCAL_UPLOAD === '1') {
+    await page.locator('input[type=file]').first().setInputFiles('client/public/common-ground.webp');
+    await expect(banner).toHaveValue(/^\/api\/v1\/public\/media\//);
+  } else {
+    await banner.fill('/common-ground.webp');
+  }
+  const bannerUrl = await banner.inputValue();
   await chapter('Set the date in the event timezone and enter the venue, contact and banner.');
   await page.getByRole('button', { name: 'Create draft' }).click();
   await expect(page.getByRole('heading', { name: 'Event page', exact: true })).toBeVisible();
@@ -134,6 +141,11 @@ try {
   assert.ok(publicUrl?.startsWith('/event/'));
   await anonymous.goto(base + publicUrl);
   await expect(anonymous.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  if (process.env.TEST_LOCAL_UPLOAD === '1') {
+    const image = anonymous.locator(`img[src="${bannerUrl}"]`).first();
+    await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0);
+    console.log('Uploaded banner rendered in the public attendee page.');
+  }
   await chapter('The public page is available at a shareable event URL.', anonymous);
   if (!videoDir) {
     const image = anonymous.locator('[data-cover-motion]');

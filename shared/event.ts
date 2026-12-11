@@ -5,9 +5,11 @@ export const phone = z.string().trim().max(30).refine(
   value => /^\+?[\d ().-]+$/.test(value) && value.replace(/\D/g, '').length >= 7 && value.replace(/\D/g, '').length <= 15,
   'Enter a valid phone number.',
 );
+export const localMediaPath = /^\/api\/v1\/public\/media\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.webp$/;
 export const mediaUrl = z.union([
   z.string().url().max(2000).refine(value => /^https:\/\//i.test(value), 'Use an HTTPS image URL.'),
   z.enum(['/common-ground.webp', '/common-ground-print.webp', '/common-ground-speakers.webp', '/common-ground-venue.webp']),
+  z.string().regex(localMediaPath),
   z.literal(''),
 ]);
 const text = (max: number) => z.string().trim().max(max);

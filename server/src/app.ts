@@ -7,7 +7,7 @@ import helmet from 'helmet';
 import { clientUrl, errors, HttpError, production, protectWrites } from './http';
 import { auth, requireOrganization } from './modules/auth';
 import { dashboard, events } from './modules/events';
-import { media } from './modules/media';
+import { media, publicMedia } from './modules/media';
 import { participants, publicRoutes } from './modules/registrations';
 
 export function createApp() {
@@ -22,6 +22,7 @@ export function createApp() {
   app.use('/api/v1', protectWrites, express.json({ limit: '768kb' }));
   app.get('/api/v1/health', (_request, response) => response.json({ data: { status: 'ok' } }));
   app.use('/api/v1/auth', auth);
+  app.use('/api/v1/public/media', publicMedia);
   app.use('/api/v1/public', publicRoutes);
   app.use('/api/v1/dashboard', requireOrganization, dashboard);
   app.use('/api/v1/events', requireOrganization, events, participants);
