@@ -51,12 +51,15 @@ function Hero({ section, event, primary, mode }: { section?: Section; event: Pub
   const Heading = primary ? 'h1' : 'h2';
   const image = section?.imageUrl || event.bannerUrl;
   const canRegister = event.registration === 'open' && mode !== 'mini';
+  const editorial = primary && mode === 'public';
+  const category = event.category && <p className="event-category" data-reveal>{event.category}</p>;
   const date = event.startsAt ? dayParts(event.startsAt, event.timezone) : null;
-  return <section className={`event-hero ${image ? 'event-hero-image' : ''}`}>
+  return <section className={`event-hero ${image ? 'event-hero-image' : ''} ${editorial ? 'event-hero-editorial' : ''}`}>
     <div className="event-hero-copy">
       {event.logoUrl && <img className="event-identity" src={event.logoUrl} alt=""/>}
+      {editorial && category}
       <Heading data-reveal>{section?.title || event.title}</Heading>
-      {event.category && <p className="event-category" data-reveal>{event.category}</p>}
+      {!editorial && category}
       {(section?.body || event.description) && <p className="event-intro" data-reveal>{section?.body || event.description}</p>}
     </div>
     {image && <div className="event-cover-frame">
@@ -71,6 +74,7 @@ function Hero({ section, event, primary, mode }: { section?: Section; event: Pub
       {canRegister && <div className="event-admission-tail">
         <Button asChild className="event-action"><a href="#event-registration">Get a free ticket <ArrowDown size={17}/></a></Button>
       </div>}
+      {editorial && !canRegister && event.registration !== 'open' && <p className="event-admission-status">{availability[event.registration]}</p>}
     </div>}
   </section>;
 }
@@ -184,7 +188,7 @@ export function EventPage({ event, mode }: { event: PublicEvent; mode: Mode }) {
     if (anchor && paper.current?.contains(anchor)) anchor.scrollIntoView();
   }, [mode, event.slug]);
   useEffect(() => {
-    if (mode !== 'public' || !paper.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (mode !== 'public' || !paper.current || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;

@@ -551,3 +551,107 @@
 .event-paper :focus-visible {
   outline-color: currentColor;
 }
+
+.event-hero-editorial {
+  --hero-gutter: clamp(22px, 3.8cqw, 64px);
+  margin-bottom: 0;
+  border: 1px solid var(--program-rule);
+  background: var(--event-paper);
+  color: var(--event-ink);
+}
+.event-hero-editorial.event-hero-image {
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+}
+.event-hero-editorial .event-hero-copy {
+  padding: clamp(30px, 5cqw, 84px) var(--hero-gutter);
+  gap: clamp(14px, 2cqw, 26px);
+}
+.event-hero-editorial .event-category {
+  border: 0;
+  padding: 4px 10px;
+  background: var(--event-primary);
+  color: var(--event-on-primary);
+  font-size: 12px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.event-hero-editorial h1 {
+  font-size: clamp(52px, 9.4cqw, 148px);
+  line-height: .88;
+  letter-spacing: -.05em;
+  text-wrap: initial;
+}
+.event-hero-editorial .event-intro {
+  color: inherit;
+}
+.event-hero-editorial .event-cover-frame {
+  min-height: clamp(290px, 39cqw, 610px);
+  background: #222924;
+}
+.event-hero-editorial .event-cover {
+  filter: grayscale(1);
+}
+.event-hero-editorial .event-admission {
+  --program-rule: #ffffff40;
+  background: var(--program-night);
+  color: var(--program-light);
+}
+.event-hero-editorial .event-admission-main {
+  padding-inline: var(--hero-gutter);
+}
+.event-hero-editorial .event-admission-tail {
+  padding: 0;
+}
+.event-hero-editorial .event-admission-tail::before,
+.event-hero-editorial .event-admission-tail::after {
+  z-index: 1;
+  background: var(--event-paper);
+}
+.event-hero-editorial .event-admission-tail .event-action {
+  align-self: stretch;
+  padding: 20px clamp(22px, 3cqw, 48px);
+  min-height: 60px;
+  border-radius: 0;
+  background: var(--event-primary);
+  color: var(--event-on-primary);
+}
+.event-hero-editorial .event-admission-tail .event-action:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--event-primary) 89%, var(--event-on-primary));
+}
+.event-hero-editorial .event-admission-tail .event-action:focus-visible {
+  outline-offset: -6px;
+}
+.event-admission-status {
+  align-self: center;
+  padding: 16px var(--hero-gutter);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+.event-paper-public .event-section {
+  border-top: 1px solid var(--program-rule);
+}
+.event-paper-public .event-agenda {
+  gap: 0;
+}
+.event-paper-public .event-agenda > * + * {
+  border-top: 1px solid var(--program-rule);
+}
+@container (max-width: 760px) {
+  .event-hero-editorial.event-hero-image {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .event-hero-editorial .event-cover-frame {
+    min-height: 0;
+  }
+}
+@container (max-width: 510px) {
+  .event-hero-editorial h1 {
+    font-size: clamp(48px, 14cqw, 70px);
+  }
+  .event-admission-status {
+    align-self: stretch;
+    border-top: 1px solid var(--program-rule);
+  }
+}

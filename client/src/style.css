@@ -237,11 +237,11 @@ legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
 .event-paper-public :is(.event-category, .event-agenda).event-revealed { animation-delay: 65ms; }
 .event-paper-public .event-intro.event-revealed { animation-delay: 120ms; }
 @keyframes public-reveal {
-  from { opacity: .65; transform: translateY(14px); }
+  from { opacity: .88; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes public-photo {
-  from { opacity: .8; transform: scale(1.035); }
+  from { opacity: .94; transform: scale(1.025); }
   to { opacity: 1; transform: scale(1); }
 }
 
